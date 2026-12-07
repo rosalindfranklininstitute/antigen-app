@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.4.8](https://github.com/rosalindfranklininstitute/antigen-app/compare/v0.4.7...v0.4.8) (2026-12-07)
+
+
+### Miscellaneous
+
+* **deps-dev:** bump @testing-library/jest-dom in /frontend ([#591](https://github.com/rosalindfranklininstitute/antigen-app/issues/591)) ([abefb89](https://github.com/rosalindfranklininstitute/antigen-app/commit/abefb89c968f2faa419af62c8f89eaa3c01e7f2f))
+* **deps-dev:** bump @testing-library/user-event in /frontend ([#587](https://github.com/rosalindfranklininstitute/antigen-app/issues/587)) ([9aeaa3a](https://github.com/rosalindfranklininstitute/antigen-app/commit/9aeaa3a2b64aac0dd0c5c1d2100e74339119cfce))
+* **deps-dev:** bump @vitejs/plugin-react in /frontend ([#589](https://github.com/rosalindfranklininstitute/antigen-app/issues/589)) ([af06952](https://github.com/rosalindfranklininstitute/antigen-app/commit/af06952d796c293213093d6a2b92dead0588904b))
+* **deps-dev:** bump ruff from 0.17.4 to 0.17.6 in /backend ([#594](https://github.com/rosalindfranklininstitute/antigen-app/issues/594)) ([330264e](https://github.com/rosalindfranklininstitute/antigen-app/commit/330264eb2a59c734ee19c21501716849bc2de873))
+* **deps-dev:** bump the vitest group in /frontend with 2 updates ([#586](https://github.com/rosalindfranklininstitute/antigen-app/issues/586)) ([02fa716](https://github.com/rosalindfranklininstitute/antigen-app/commit/02fa71638b3b2591aed484bdb960c6f3789bb961))
+* **deps-dev:** bump vite from 8.3.6 to 8.4.1 in /frontend ([#588](https://github.com/rosalindfranklininstitute/antigen-app/issues/588)) ([efaf075](https://github.com/rosalindfranklininstitute/antigen-app/commit/efaf0756aed09d68105440c8c550b0fcfa92af8d))
+* **deps:** bump amannn/action-semantic-pull-request ([#590](https://github.com/rosalindfranklininstitute/antigen-app/issues/590)) ([76b40f1](https://github.com/rosalindfranklininstitute/antigen-app/commit/76b40f16b0e456f5233b79ce240c0c29af8bbcc6))
+* **deps:** bump boto3 from 1.44.9 to 1.44.13 in /backend ([#592](https://github.com/rosalindfranklininstitute/antigen-app/issues/592)) ([f850a92](https://github.com/rosalindfranklininstitute/antigen-app/commit/f850a92a8d03d645494b9ffdd80c297948499bb4))
+* **deps:** bump filelock from 4.2.1 to 4.3.0 in /backend ([#597](https://github.com/rosalindfranklininstitute/antigen-app/issues/597)) ([c9ff7d8](https://github.com/rosalindfranklininstitute/antigen-app/commit/c9ff7d8477fbb156edd0a73f4a316f6bc351be8d))
+* **deps:** bump lxml-html-clean from 0.4.4 to 0.4.7 in /backend ([#596](https://github.com/rosalindfranklininstitute/antigen-app/issues/596)) ([35abb08](https://github.com/rosalindfranklininstitute/antigen-app/commit/35abb085a2d130d336d2bf8344cba81d52641ced))
+* **deps:** bump numpy from 2.5.4 to 2.5.5 in /backend ([#593](https://github.com/rosalindfranklininstitute/antigen-app/issues/593)) ([037626f](https://github.com/rosalindfranklininstitute/antigen-app/commit/037626f6e4bf0ee05ab79bd47595d9493993323c))
+
 ## [0.4.7](https://github.com/rosalindfranklininstitute/antigen-app/compare/v0.4.6...v0.4.7) (2026-11-25)
 
 
