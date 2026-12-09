@@ -12,7 +12,6 @@ https://docs.djangoproject.com/en/4.0/ref/settings/
 import os
 from pathlib import Path
 from typing import List
-from urllib.parse import urlparse
 
 import sentry_sdk
 from sentry_sdk.integrations.django import DjangoIntegration
@@ -254,5 +253,5 @@ if "SENTRY_DSN" in os.environ:
         # Replaces both `before_send_transaction` (removed in sentry 3.0) and
         # `traces_sample_rate`. When a sampler is set, it takes over all
         # sampling decisions, no set `traces_sample_rate`.
-        traces_sampler=traces_sampler,  
+        traces_sampler=traces_sampler,
     )
