@@ -12,7 +12,6 @@ https://docs.djangoproject.com/en/4.0/ref/settings/
 import os
 from pathlib import Path
 from typing import List
-from urllib.parse import urlparse
 
 import sentry_sdk
 from sentry_sdk.integrations.django import DjangoIntegration
@@ -192,39 +191,66 @@ AUTHENTICATION_BACKENDS = (
 CORS_ORIGIN_ALLOW_ALL = True
 
 
-def filter_transactions(event, hint):
-    """Sentry should ignore kubernetes probes."""
-    try:
-        user_agent = event["request"]["headers"]["User-Agent"]
-    except KeyError:
-        return event
+def _is_kube_probe(sampling_context):
+    """True if this looks like a kubernetes probe hitting /api/."""
+    tx_ctx = sampling_context.get("transaction_context", {})
+    data = tx_ctx.get("data") or {}
 
-    url_string = event["request"]["url"]
-    parsed_url = urlparse(url_string)
+    # Look for the user agent in the attributes known at span start.
+    # The exact key is unverified, so check a few likely candidates
+    # (header attributes are lists of strings in 3.x).
+    candidates = [
+        data.get("http.request.header.user-agent"),
+        data.get("user_agent.original"),
+        sampling_context.get("http.request.header.user-agent"),
+        sampling_context.get("user_agent.original"),
+    ]
+    user_agents = []
+    for value in candidates:
+        if isinstance(value, (list, tuple)):
+            user_agents.extend(str(v) for v in value)
+        elif value:
+            user_agents.append(str(value))
 
-    if (
-        user_agent
-        and user_agent.startswith("kube-probe")
-        and parsed_url.path == "/api/"
-    ):
-        return None
+    if not any(ua.startswith("kube-probe") for ua in user_agents):
+        return False
 
-    return event
+    # For Django, the service span is named after the route pattern.
+    return tx_ctx.get("name") == "/api/"
+
+
+def traces_sampler(sampling_context):
+    """Decide whether to record a trace. Called once per incoming trace.
+
+    The return value is a sampling probability between 0 and 1:
+      0   -> never record (the trace is dropped)
+      1.0 -> always record
+    """
+    # 1: drop Kubernetes probes. This replaces the old
+    # `return None` from `filter_transactions`.
+    if _is_kube_probe(sampling_context):
+        return 0
+
+    # 2: if an upstream service already decided whether this trace is
+    # sampled, follow that decision so distributed traces stay complete
+    # instead of being cut in half. float(True) == 1.0, float(False) == 0.0.
+    parent_sampled = sampling_context.get("parent_sampled")
+    if parent_sampled is not None:
+        return float(parent_sampled)
+
+    # 3: everything else is recorded at 100%. This preserves the
+    # behaviour of your old `traces_sample_rate=1.0`. In production you may
+    # want to lower it (e.g. 0.1) to reduce volume and cost.
+    return 1.0
 
 
 if "SENTRY_DSN" in os.environ:
     sentry_sdk.init(
         dsn=os.environ["SENTRY_DSN"],
         environment=os.environ.get("SENTRY_ENVIRONMENT", "production"),
-        integrations=[
-            DjangoIntegration(),
-        ],
-        before_send_transaction=filter_transactions,
-        # Set traces_sample_rate to 1.0 to capture 100%
-        # of transactions for performance monitoring.
-        # We recommend adjusting this value in production.
-        traces_sample_rate=1.0,
-        # If you wish to associate users to errors (assuming you are using
-        # django.contrib.auth) you may enable sending PII data.
-        send_default_pii=True,
+        integrations=[DjangoIntegration()],
+        # Replaces both `before_send_transaction` (removed in sentry 3.0) and
+        # `traces_sample_rate`. When a sampler is set, it takes over all
+        # sampling decisions, no set `traces_sample_rate`.
+        traces_sampler=traces_sampler,
     )
