@@ -228,8 +228,8 @@ if "SENTRY_DSN" in os.environ:
         dsn=os.environ["SENTRY_DSN"],
         environment=os.environ.get("SENTRY_ENVIRONMENT", "production"),
         integrations=[DjangoIntegration()],
-        # Replaces both `before_send_transaction` (removed in sentry 3.0) and
-        # `traces_sample_rate`. When a sampler is set, it takes over all
-        # sampling decisions, no set `traces_sample_rate`.
+        data_collection={"user_info": True},
+        # Replaces `before_send_transaction` (removed in sentry 3.0) and
+        # `traces_sample_rate`: with a sampler set, it makes every decision.
         traces_sampler=traces_sampler,
     )
