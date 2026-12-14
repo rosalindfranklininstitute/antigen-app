@@ -12,7 +12,6 @@ https://docs.djangoproject.com/en/4.0/ref/settings/
 import os
 from pathlib import Path
 from typing import List
-from urllib.parse import urlparse
 
 import sentry_sdk
 from sentry_sdk.integrations.django import DjangoIntegration
@@ -192,39 +191,30 @@ AUTHENTICATION_BACKENDS = (
 CORS_ORIGIN_ALLOW_ALL = True
 
 
-def filter_transactions(event, hint):
-    """Sentry should ignore kubernetes probes."""
-    try:
-        user_agent = event["request"]["headers"]["User-Agent"]
-    except KeyError:
-        return event
+def _is_kube_probe(sampling_context):
+    """True if this looks like a kubernetes probe hitting /api/."""
+    environ = sampling_context.get("wsgi_environ", {})
+    user_agent = environ.get("HTTP_USER_AGENT", "")
+    return user_agent.startswith("kube-probe") and environ.get("PATH_INFO") == "/api/"
 
-    url_string = event["request"]["url"]
-    parsed_url = urlparse(url_string)
 
-    if (
-        user_agent
-        and user_agent.startswith("kube-probe")
-        and parsed_url.path == "/api/"
-    ):
-        return None
+def traces_sampler(sampling_context):
+    """Return the probability (0 to 1) of recording a trace."""
+    if _is_kube_probe(sampling_context):
+        return 0
 
-    return event
+    parent_sampled = sampling_context.get("parent_sampled")
+    if parent_sampled is not None:
+        return float(parent_sampled)
+
+    return 1.0
 
 
 if "SENTRY_DSN" in os.environ:
     sentry_sdk.init(
         dsn=os.environ["SENTRY_DSN"],
         environment=os.environ.get("SENTRY_ENVIRONMENT", "production"),
-        integrations=[
-            DjangoIntegration(),
-        ],
-        before_send_transaction=filter_transactions,
-        # Set traces_sample_rate to 1.0 to capture 100%
-        # of transactions for performance monitoring.
-        # We recommend adjusting this value in production.
-        traces_sample_rate=1.0,
-        # If you wish to associate users to errors (assuming you are using
-        # django.contrib.auth) you may enable sending PII data.
-        send_default_pii=True,
+        integrations=[DjangoIntegration()],
+        data_collection={"user_info": True},
+        traces_sampler=traces_sampler,
     )
