@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.9](https://github.com/rosalindfranklininstitute/antigen-app/compare/v0.4.8...v0.4.9) (2026-12-14)
+
+
+### Bug Fixes
+
+* **backend:** adapt to sentry-sdk 3.x ([#606](https://github.com/rosalindfranklininstitute/antigen-app/issues/606)) ([8a20421](https://github.com/rosalindfranklininstitute/antigen-app/commit/8a20421e3b9361c26254d9231ff7835eea8a8f3b))
+
+
+### Miscellaneous
+
+* **deps:** bump @sentry/react from 11.16.0 to 11.23.0 in /frontend ([#601](https://github.com/rosalindfranklininstitute/antigen-app/issues/601)) ([f1534c7](https://github.com/rosalindfranklininstitute/antigen-app/commit/f1534c718beb07d5068eb7523591a1e334829bc7))
+* **deps:** bump sentry-sdk from 3.0.1 to 3.1.0 in /backend ([afbc2a1](https://github.com/rosalindfranklininstitute/antigen-app/commit/afbc2a19b067f914df4f412ad7bf6a2eb11797d9))
+* **deps:** bump sentry-sdk from 3.0.1 to 3.1.0 in /backend ([36e11a5](https://github.com/rosalindfranklininstitute/antigen-app/commit/36e11a563414a0046416d3ba87cd84cce6c2a863))
+
 ## [0.4.8](https://github.com/rosalindfranklininstitute/antigen-app/compare/v0.4.7...v0.4.8) (2026-12-13)
 
 
