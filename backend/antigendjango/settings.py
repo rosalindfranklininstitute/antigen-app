@@ -193,30 +193,9 @@ CORS_ORIGIN_ALLOW_ALL = True
 
 def _is_kube_probe(sampling_context):
     """True if this looks like a kubernetes probe hitting /api/."""
-    tx_ctx = sampling_context.get("transaction_context", {})
-    data = tx_ctx.get("data") or {}
-
-    # Look for the user agent in the attributes known at span start.
-    # The exact key is unverified, so check a few likely candidates
-    # (header attributes are lists of strings in 3.x).
-    candidates = [
-        data.get("http.request.header.user-agent"),
-        data.get("user_agent.original"),
-        sampling_context.get("http.request.header.user-agent"),
-        sampling_context.get("user_agent.original"),
-    ]
-    user_agents = []
-    for value in candidates:
-        if isinstance(value, (list, tuple)):
-            user_agents.extend(str(v) for v in value)
-        elif value:
-            user_agents.append(str(value))
-
-    if not any(ua.startswith("kube-probe") for ua in user_agents):
-        return False
-
-    # For Django, the service span is named after the route pattern.
-    return tx_ctx.get("name") == "/api/"
+    environ = sampling_context.get("wsgi_environ", {})
+    user_agent = environ.get("HTTP_USER_AGENT", "")
+    return user_agent.startswith("kube-probe") and environ.get("PATH_INFO") == "/api/"
 
 
 def traces_sampler(sampling_context):
