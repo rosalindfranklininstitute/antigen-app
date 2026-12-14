@@ -199,27 +199,14 @@ def _is_kube_probe(sampling_context):
 
 
 def traces_sampler(sampling_context):
-    """Decide whether to record a trace. Called once per incoming trace.
-
-    The return value is a sampling probability between 0 and 1:
-      0   -> never record (the trace is dropped)
-      1.0 -> always record
-    """
-    # 1: drop Kubernetes probes. This replaces the old
-    # `return None` from `filter_transactions`.
+    """Return the probability (0 to 1) of recording a trace."""
     if _is_kube_probe(sampling_context):
         return 0
 
-    # 2: if an upstream service already decided whether this trace is
-    # sampled, follow that decision so distributed traces stay complete
-    # instead of being cut in half. float(True) == 1.0, float(False) == 0.0.
     parent_sampled = sampling_context.get("parent_sampled")
     if parent_sampled is not None:
         return float(parent_sampled)
 
-    # 3: everything else is recorded at 100%. This preserves the
-    # behaviour of your old `traces_sample_rate=1.0`. In production you may
-    # want to lower it (e.g. 0.1) to reduce volume and cost.
     return 1.0
 
 
@@ -229,7 +216,5 @@ if "SENTRY_DSN" in os.environ:
         environment=os.environ.get("SENTRY_ENVIRONMENT", "production"),
         integrations=[DjangoIntegration()],
         data_collection={"user_info": True},
-        # Replaces `before_send_transaction` (removed in sentry 3.0) and
-        # `traces_sample_rate`: with a sampler set, it makes every decision.
         traces_sampler=traces_sampler,
     )
